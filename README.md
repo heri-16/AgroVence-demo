@@ -36,13 +36,12 @@ Sistema de gestión de inventario y sucursales construido con [Next.js](https://
    | `CRON_SECRET` | Secreto que definas para el cron de reportes |
    | `NATIVE_UA_MARKER` | Marcador libre para las apps nativas (opcional en dev) |
 
-3. Aplica el esquema de base de datos. En el SQL Editor de Supabase ejecuta, en
-   orden:
-
-   ```
-   supabase/schema.sql
-   supabase/patch-001-*.sql … supabase/patch-025-*.sql
-   ```
+3. Aplica el esquema de base de datos: pega y ejecuta `supabase/schema.sql`
+   completo en el SQL Editor de Supabase. Es el esquema consolidado (tablas,
+   enums, RLS, triggers, jobs de `pg_cron`/`pg_net`, storage y Realtime) y es
+   idempotente. Nota: si Supabase ya tenía el tipo `rol`, corre primero, por
+   separado, `alter type public.rol add value if not exists 'invitado';`
+   (ver el comentario al inicio del archivo).
 
 4. Arranca el servidor de desarrollo:
 
@@ -59,7 +58,7 @@ Sistema de gestión de inventario y sucursales construido con [Next.js](https://
 | `app/` | Rutas de Next.js (App Router) y Route Handlers |
 | `components/` | Componentes de UI |
 | `lib/supabase/` | Cliente, queries y tipos de Supabase |
-| `supabase/` | Esquema SQL y parches de migración |
+| `supabase/` | Esquema SQL consolidado (`schema.sql`) |
 | `scripts/` | Utilidades (subida de instaladores, etc.) |
 
 Los proyectos de escritorio (Electron) y móvil (Capacitor) viven en repos

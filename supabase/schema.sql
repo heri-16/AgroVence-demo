@@ -1201,3 +1201,28 @@ create policy "avatars_delete_propio" on storage.objects
     bucket_id = 'avatars'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- ============================================================================
+-- Supabase Realtime (postgres_changes) sobre las tablas operativas: un cambio
+-- hecho desde un dispositivo llega al instante a los demás clientes conectados,
+-- que refrescan su vista solos. Ver components/layout/realtime-provider.tsx.
+--
+-- Se excluye a propósito `configuracion_smtp`: contiene la contraseña de Gmail
+-- en texto plano (columna `clave`) y Realtime transmite la fila completa a
+-- cualquier cliente suscrito con SELECT. RLS sigue aplicando sobre los eventos:
+-- cada usuario solo recibe cambios de filas que ya podría leer.
+-- ============================================================================
+
+alter publication supabase_realtime add table
+  public.productos,
+  public.lotes,
+  public.movimientos,
+  public.usuarios,
+  public.usuario_sucursales,
+  public.sucursales,
+  public.configuracion_alertas,
+  public.configuracion_envios,
+  public.configuracion_empresa,
+  public.notificaciones,
+  public.avisos,
+  public.auditoria;
